@@ -48,6 +48,24 @@ const MODELS = {
         apiKeyLink: 'https://replicate.com/account/api-tokens',
         endpoint: 'https://api.replicate.com/v1/predictions',
         features: ['negative-prompt', 'steps', 'guidance', 'size', 'seed']
+    },
+    'local-sd-webui': {
+        id: 'local-sd-webui',
+        name: 'Local Stable Diffusion (WebUI)',
+        description: '🏠 Run open-source models locally on your PC - FREE!',
+        requiresApiKey: false,
+        endpoint: 'http://127.0.0.1:7860/sdapi/v1/txt2img',
+        localEndpoint: true,
+        features: ['negative-prompt', 'steps', 'guidance', 'size', 'seed', 'sampler']
+    },
+    'local-comfyui': {
+        id: 'local-comfyui',
+        name: 'Local ComfyUI',
+        description: '🏠 Advanced local workflow-based generation - FREE!',
+        requiresApiKey: false,
+        endpoint: 'http://127.0.0.1:8188',
+        localEndpoint: true,
+        features: ['negative-prompt', 'steps', 'guidance', 'size', 'seed']
     }
 };
 
@@ -294,6 +312,89 @@ class ReplicateHandler extends ModelHandler {
     }
 }
 
+// Local Stable Diffusion WebUI Handler
+class LocalSDWebUIHandler extends ModelHandler {
+    async generateImage(params, apiKey) {
+        this.validateParams(params);
+
+        const requestBody = {
+            prompt: params.prompt,
+            negative_prompt: params.negativePrompt || '',
+            steps: params.steps || 30,
+            cfg_scale: params.guidanceScale || 7.5,
+            width: params.width || 512,
+            height: params.height || 512,
+            sampler_name: params.sampler || 'DPM++ 2M Karras',
+            batch_size: params.numImages || 1,
+            restore_faces: false,
+            tiling: false
+        };
+
+        if (params.seed && params.seed !== '') {
+            requestBody.seed = parseInt(params.seed);
+        } else {
+            requestBody.seed = -1; // Random seed
+        }
+
+        try {
+            const response = await fetch(this.config.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestBody)
+            });
+
+            if (!response.ok) {
+                const errorText = await response.text();
+                throw new Error(`Local SD WebUI Error: ${response.status}. Make sure WebUI is running with --api flag. ${errorText}`);
+            }
+
+            const result = await response.json();
+
+            if (!result.images || result.images.length === 0) {
+                throw new Error('No images generated. Check your WebUI setup.');
+            }
+
+            return result.images.map((base64Image, index) => ({
+                url: `data:image/png;base64,${base64Image}`,
+                seed: result.info ? JSON.parse(result.info).seed + index : undefined
+            }));
+        } catch (error) {
+            if (error.message.includes('fetch')) {
+                throw new Error('Cannot connect to local Stable Diffusion WebUI. Make sure it\'s running at http://127.0.0.1:7860 with --api flag enabled.');
+            }
+            throw error;
+        }
+    }
+}
+
+// Local ComfyUI Handler (Basic Implementation)
+class LocalComfyUIHandler extends ModelHandler {
+    async generateImage(params, apiKey) {
+        this.validateParams(params);
+
+        // ComfyUI requires workflow JSON, this is a simplified version
+        const workflow = {
+            prompt: params.prompt,
+            negative_prompt: params.negativePrompt || '',
+            steps: params.steps || 20,
+            cfg: params.guidanceScale || 7.5,
+            width: params.width || 512,
+            height: params.height || 512,
+            seed: params.seed ? parseInt(params.seed) : Math.floor(Math.random() * 1000000)
+        };
+
+        try {
+            // Note: ComfyUI has a more complex workflow system
+            // This is a simplified implementation that requires ComfyUI API wrapper
+            throw new Error('ComfyUI support requires custom workflow setup. Please use Stable Diffusion WebUI for easier local generation, or configure ComfyUI workflows manually.');
+        } catch (error) {
+            throw error;
+        }
+    }
+}
+
 // Model Factory
 class ModelFactory {
     static createHandler(modelId) {
@@ -311,6 +412,10 @@ class ModelFactory {
                 return new HuggingFaceHandler(config);
             case 'replicate':
                 return new ReplicateHandler(config);
+            case 'local-sd-webui':
+                return new LocalSDWebUIHandler(config);
+            case 'local-comfyui':
+                return new LocalComfyUIHandler(config);
             default:
                 throw new Error(`No handler for model: ${modelId}`);
         }
@@ -370,6 +475,15 @@ function updateApiKeySection() {
             />
             <small>Get your API key from <a href="${model.apiKeyLink}" target="_blank">${model.apiKeyLink}</a></small>
         `;
+    } else if (model.localEndpoint) {
+        apiKeySection.classList.remove('hidden');
+        apiKeySection.style.background = '#d4edda';
+        apiKeySection.style.borderColor = '#28a745';
+        apiKeySection.innerHTML = `
+            <strong>✅ Local Model - No API Key Required!</strong><br>
+            <small>Make sure ${model.name} is running at ${model.endpoint}</small><br>
+            <small><a href="#local-setup" onclick="showLocalSetupGuide()">Click here for setup instructions</a></small>
+        `;
     } else {
         apiKeySection.classList.add('hidden');
     }
@@ -400,8 +514,11 @@ async function generateImage() {
         return;
     }
 
+    const currentModelConfig = MODELS[state.currentModel];
     const apiKey = state.getApiKey(state.currentModel);
-    if (!apiKey) {
+
+    // Check API key only for models that require it
+    if (currentModelConfig.requiresApiKey && !apiKey) {
         showMessage('Please configure your API key first', 'error');
         return;
     }
