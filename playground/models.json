@@ -1,0 +1,26 @@
+[
+  {
+    "id": "openai-gpt-image-1",
+    "label": "OpenAI · gpt-image-1",
+    "provider": "openai",
+    "model": "gpt-image-1",
+    "defaultSize": "1024x1024",
+    "enabled": true
+  },
+  {
+    "id": "replicate-flux-schnell",
+    "label": "Replicate · FLUX Schnell",
+    "provider": "replicate",
+    "model": "black-forest-labs/flux-schnell",
+    "defaultSize": "1024x1024",
+    "enabled": true
+  },
+  {
+    "id": "hf-sdxl",
+    "label": "Hugging Face · Stable Diffusion XL",
+    "provider": "huggingface",
+    "model": "stabilityai/stable-diffusion-xl-base-1.0",
+    "defaultSize": "1024x1024",
+    "enabled": true
+  }
+]

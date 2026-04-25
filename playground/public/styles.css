@@ -1,0 +1,115 @@
+:root {
+  color-scheme: dark;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #10131a;
+  color: #edf0f8;
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 2rem 1rem 3rem;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+.subtitle {
+  color: #b7c0d8;
+  margin: 0.5rem 0 1.5rem;
+}
+
+.card {
+  border: 1px solid #2a3244;
+  border-radius: 12px;
+  padding: 1rem;
+  background: #161b25;
+  margin-bottom: 1.5rem;
+}
+
+label {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+.grid-two {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1rem;
+}
+
+textarea,
+select,
+input,
+button {
+  font: inherit;
+  border: 1px solid #3a4662;
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  background: #0e131e;
+  color: #edf0f8;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+button {
+  cursor: pointer;
+  background: #5669ff;
+  border: none;
+  font-weight: 700;
+}
+
+button:disabled {
+  opacity: 0.55;
+}
+
+#status {
+  margin: 0.75rem 0 0;
+}
+
+.ok {
+  color: #89e2a8;
+}
+
+.error {
+  color: #ffa0a0;
+}
+
+.results {
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 0.9rem;
+}
+
+figure {
+  margin: 0;
+  border: 1px solid #2a3244;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #161b25;
+}
+
+img {
+  width: 100%;
+  display: block;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+figcaption {
+  padding: 0.6rem 0.7rem;
+  color: #b7c0d8;
+  font-size: 0.85rem;
+}
