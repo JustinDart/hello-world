@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI Picture Playground</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1>AI Picture Playground</h1>
+      <p class="subtitle">Choose a model, write a prompt, and generate 1–6 images at once.</p>
+
+      <form id="generator-form" class="card">
+        <label>
+          Prompt
+          <textarea id="prompt" placeholder="A cinematic photo of a robot painting a sunset on Mars..." required></textarea>
+        </label>
+
+        <div class="grid-two">
+          <label>
+            Model
+            <select id="model" required></select>
+          </label>
+
+          <label>
+            Images per run
+            <input id="count" type="number" min="1" max="6" value="2" />
+          </label>
+        </div>
+
+        <div class="grid-two">
+          <label>
+            Size
+            <select id="size">
+              <option value="1024x1024">1024x1024</option>
+              <option value="1536x1024">1536x1024</option>
+              <option value="1024x1536">1024x1536</option>
+            </select>
+          </label>
+        </div>
+
+        <button id="generate-button" type="submit">Generate</button>
+        <p id="status"></p>
+      </form>
+
+      <section>
+        <h2>Results</h2>
+        <div id="results" class="results"></div>
+      </section>
+    </main>
+
+    <script src="/app.js" type="module"></script>
+  </body>
+</html>
